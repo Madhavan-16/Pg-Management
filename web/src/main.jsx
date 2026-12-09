@@ -6,6 +6,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material';
 import { SnackbarProvider } from 'notistack';
 import App from './App';
 import theme from './theme';
+import './index.css';
 import { AuthProvider } from './auth/AuthContext';
 
 const queryClient = new QueryClient({

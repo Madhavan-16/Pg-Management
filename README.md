@@ -186,8 +186,21 @@ All backend settings are environment variables (see `backend/.env.example` and t
 
 ## Billing rules
 
-1. Record each room's meter reading for the month (**Electricity**). The bill is split equally between the room's current occupants.
-2. **Generate monthly invoices** for a branch. Each current tenant gets one invoice:
-   rent (prorated by days for mid-month check-in/check-out) + electricity share + active vehicle parking fees + other charges − discount.
-3. Record full or partial payments. Status moves `pending → partially_paid → paid`, and unpaid invoices past the due date become `overdue`.
-4. If a reading is added after invoices exist, use **Recalculate** on the invoice.
+### Electricity (meters)
+
+Each physical meter gets **one reading per usage month** on **Electricity**:
+
+| Meter type | Who pays |
+| --- | --- |
+| **Room or hall** | That room’s current occupants only (one reading per room/hall). Attached bathroom = same room meter. |
+| **Shared bathroom** | Everyone in the **linked bedroom + hall** (link on Rooms & beds). Other rooms are not included. |
+
+Example (first floor: rooms 1–3, hall, five meters): record room meters for 1, 2, 3, and hall; record one **shared bathroom** meter for the room+hall pair that shares a bath. Room 2 and 3 with attached baths use only their own room meter.
+
+Meter readings for month **M** are charged on **month M+1** rent invoices. If readings are late, use **Recalculate** on the invoice.
+
+### Rent invoices
+
+1. After meters for the previous month are recorded, **generate monthly invoices** per branch. Each tenant gets: full month rent + previous month electricity share(s) + parking + other charges − discount.
+2. Record full or partial payments. Status moves `pending → partially_paid → paid`; unpaid past due date becomes `overdue`.
+3. Re-run **Generate** for the same month only **recalculates** existing invoices (it does not create duplicates).

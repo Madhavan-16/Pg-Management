@@ -138,8 +138,8 @@ export default function Rooms() {
               px: 2,
               py: 1.25,
               borderRadius: 2,
-              color: '#fff',
-              background: 'linear-gradient(90deg, #4f46e5 0%, #6366f1 100%)',
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
             }}
           >
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>

@@ -70,18 +70,18 @@ export default function App() {
   const { data: pendingApplications } = useApiQuery('applications-count', '/applications/pending-count', {}, { enabled: isStaff, refetchInterval: 60_000 });
 
   const adminNav = [
-    { path: '', label: 'Dashboard', icon: <DashboardIcon /> },
-    { path: 'branches', label: 'Branches', icon: <BusinessIcon /> },
-    { path: 'rooms', label: 'Rooms & Beds', icon: <BedIcon /> },
-    { path: 'applications', label: 'Applications', icon: <HowToRegIcon />, badge: pendingApplications?.pending },
-    { path: 'tenants', label: 'Tenants', icon: <PeopleIcon /> },
-    { path: 'vehicles', label: 'Parking', icon: <ParkingIcon /> },
-    { path: 'invoices', label: 'Rent & Payments', icon: <ReceiptIcon /> },
-    { path: 'electricity', label: 'Electricity', icon: <BoltIcon /> },
-    { path: 'complaints', label: 'Complaints', icon: <ReportProblemIcon /> },
-    { path: 'notices', label: 'Notices', icon: <CampaignIcon /> },
-    { path: 'reports', label: 'Reports', icon: <AssessmentIcon /> },
-    { path: 'staff', label: 'Staff', icon: <BadgeIcon />, hidden: !isAdmin },
+    { path: '', label: 'Dashboard', icon: <DashboardIcon />, group: 'Overview' },
+    { path: 'branches', label: 'Branches', icon: <BusinessIcon />, group: 'Property' },
+    { path: 'rooms', label: 'Rooms & beds', icon: <BedIcon />, group: 'Property' },
+    { path: 'applications', label: 'Applications', icon: <HowToRegIcon />, badge: pendingApplications?.pending, group: 'People' },
+    { path: 'tenants', label: 'Tenants', icon: <PeopleIcon />, group: 'People' },
+    { path: 'staff', label: 'Staff', icon: <BadgeIcon />, hidden: !isAdmin, group: 'People' },
+    { path: 'invoices', label: 'Rent & payments', icon: <ReceiptIcon />, group: 'Billing' },
+    { path: 'electricity', label: 'Electricity', icon: <BoltIcon />, group: 'Billing' },
+    { path: 'vehicles', label: 'Parking', icon: <ParkingIcon />, group: 'Billing' },
+    { path: 'complaints', label: 'Complaints', icon: <ReportProblemIcon />, group: 'Operations' },
+    { path: 'notices', label: 'Notices', icon: <CampaignIcon />, group: 'Operations' },
+    { path: 'reports', label: 'Reports', icon: <AssessmentIcon />, group: 'Operations' },
   ];
 
   const tenantNav = [

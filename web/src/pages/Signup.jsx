@@ -205,8 +205,8 @@ export default function Signup() {
   })();
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2, background: 'linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%)' }}>
-      <Card sx={{ width: '100%', maxWidth: 720, border: 'none', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
+    <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2, bgcolor: 'background.default' }}>
+      <Card sx={{ width: '100%', maxWidth: 720, boxShadow: '0 8px 30px rgba(15,23,42,0.08)' }}>
         <CardContent sx={{ p: { xs: 2.5, sm: 4 } }}>
           <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 3 }}>
             <Avatar variant="rounded" sx={{ bgcolor: 'primary.main', width: 48, height: 48 }}>

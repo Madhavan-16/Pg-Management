@@ -28,6 +28,7 @@ import api from '../../api/client';
 import { useApiMutation, useApiQuery } from '../../api/hooks';
 import { useBranch } from '../../auth/BranchContext';
 import PageHeader from '../../components/PageHeader';
+import ProcessHelp from '../../components/ProcessHelp';
 import FormDialog from '../../components/FormDialog';
 import StatusChip from '../../components/StatusChip';
 import TenantPicker from '../../components/TenantPicker';
@@ -282,8 +283,16 @@ export default function Invoices() {
           </>
         }
       />
+      <ProcessHelp
+        severity="info"
+        steps={[
+          'Record all meter readings on Electricity for the previous month before generating rent.',
+          'Generate monthly invoices once per branch per month (full rent + last month electricity + parking).',
+          'Record payments here; use Recalculate on an invoice if meter readings were added late.',
+        ]}
+      />
       <Card>
-        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ px: 2, borderBottom: '1px solid #e5e7eb' }}>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ px: 2, borderBottom: 1, borderColor: 'divider' }}>
           <Tab label="Invoices" />
           <Tab label="Payments" />
         </Tabs>

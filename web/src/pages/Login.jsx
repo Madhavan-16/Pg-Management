@@ -40,10 +40,10 @@ export default function Login() {
         display: 'grid',
         placeItems: 'center',
         p: 2,
-        background: 'linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%)',
+        bgcolor: 'background.default',
       }}
     >
-      <Card sx={{ width: '100%', maxWidth: 420, border: 'none', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
+      <Card sx={{ width: '100%', maxWidth: 400, boxShadow: '0 8px 30px rgba(15,23,42,0.08)' }}>
         <CardContent sx={{ p: 4 }}>
           <Stack spacing={1} sx={{ alignItems: 'center', mb: 3 }}>
             <Avatar variant="rounded" sx={{ bgcolor: 'primary.main', width: 56, height: 56 }}>

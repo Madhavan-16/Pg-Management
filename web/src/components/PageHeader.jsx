@@ -12,7 +12,7 @@ export default function PageHeader({ title, subtitle, actions }) {
       <Box>
         <Typography variant="h5">{title}</Typography>
         {subtitle && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 640, mt: 0.25 }}>
             {subtitle}
           </Typography>
         )}
