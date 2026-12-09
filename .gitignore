@@ -1,3 +1,6 @@
+# Accidental nested clone of this repo (former submodule checkout)
+Pg-Management/
+
 # Environment
 .env
 .env.local

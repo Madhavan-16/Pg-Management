@@ -23,7 +23,9 @@ def create_branch(client, headers, name="Sunrise PG", code="SUN"):
     return response.json()
 
 
-def create_room(client, headers, branch_id, number="101", capacity=2, rent=8000, floor=0, is_hall=False):
+def create_room(
+    client, headers, branch_id, number="101", capacity=2, rent=8000, floor=0, is_hall=False, has_attached_bathroom=False
+):
     response = client.post(
         f"{API}/rooms",
         json={
@@ -33,6 +35,7 @@ def create_room(client, headers, branch_id, number="101", capacity=2, rent=8000,
             "rent_per_bed": rent,
             "floor": floor,
             "is_hall": is_hall,
+            "has_attached_bathroom": has_attached_bathroom,
         },
         headers=headers,
     )
@@ -83,6 +86,57 @@ def test_room_creates_beds_and_capacity_sync(client, admin_headers):
 
     dorm = create_room(client, admin_headers, branch["id"], number="102", capacity=6)
     assert dorm["room_type"] == "dormitory"
+
+
+def test_first_floor_five_meters_room_hall_and_attached_baths(client, admin_headers):
+    """3 bedrooms + hall, 5 meters: R2/R3 own meter (attached bath); R1 + hall each have a meter + share one bath meter."""
+    branch = create_branch(client, admin_headers)
+    r1 = create_room(client, admin_headers, branch["id"], number="1", capacity=2, floor=1)
+    r2 = create_room(client, admin_headers, branch["id"], number="2", capacity=2, floor=1, has_attached_bathroom=True)
+    r3 = create_room(client, admin_headers, branch["id"], number="3", capacity=2, floor=1, has_attached_bathroom=True)
+    hall = create_room(client, admin_headers, branch["id"], number="Hall", capacity=4, floor=1, is_hall=True)
+
+    bath = client.post(
+        f"{API}/shared-areas",
+        json={"branch_id": branch["id"], "name": "Bath R1 & Hall", "room_ids": [r1["id"], hall["id"]]},
+        headers=admin_headers,
+    ).json()
+
+    t_r1 = onboard(client, admin_headers, branch["id"], r1["beds"][0]["id"], "r1@t.com", "9200000001")
+    t_r2a = onboard(client, admin_headers, branch["id"], r2["beds"][0]["id"], "r2a@t.com", "9200000002")
+    t_r2b = onboard(client, admin_headers, branch["id"], r2["beds"][1]["id"], "r2b@t.com", "9200000003")
+    t_r3 = onboard(client, admin_headers, branch["id"], r3["beds"][0]["id"], "r3@t.com", "9200000004")
+    t_h1 = onboard(client, admin_headers, branch["id"], hall["beds"][0]["id"], "h1@t.com", "9200000005")
+    t_h2 = onboard(client, admin_headers, branch["id"], hall["beds"][1]["id"], "h2@t.com", "9200000006")
+
+    month = "2026-03"
+    # rate = 10. Units chosen so totals are easy: 10, 20, 30, 40, 30 units → ₹100,200,300,400,300
+    for room, units in [(r1, 10), (r2, 20), (r3, 30), (hall, 40)]:
+        bill = client.post(
+            f"{API}/electricity",
+            json={"room_id": room["id"], "billing_month": month, "previous_reading": 0, "current_reading": units},
+            headers=admin_headers,
+        )
+        assert bill.status_code == 201, bill.text
+    shared = client.post(
+        f"{API}/electricity",
+        json={"shared_area_id": bath["id"], "billing_month": month, "previous_reading": 0, "current_reading": 30},
+        headers=admin_headers,
+    )
+    assert shared.status_code == 201, shared.text
+    assert shared.json()["occupant_count"] == 3  # 1 in R1 + 2 in hall
+    assert shared.json()["per_tenant_amount"] == 100
+
+    client.post(f"{API}/invoices/generate", json={"branch_id": branch["id"], "billing_month": "2026-04"}, headers=admin_headers)
+    by_tenant = {
+        i["tenant_id"]: i["electricity_amount"]
+        for i in client.get(f"{API}/invoices", params={"month": "2026-04"}, headers=admin_headers).json()["items"]
+    }
+    # R1 meter: 100/1; bath: 100. R2: 200/2=100 each. R3: 300/1. Hall: 400/2=200 each + bath 100.
+    assert by_tenant[t_r1["id"]] == 200
+    assert by_tenant[t_r2a["id"]] == 100 and by_tenant[t_r2b["id"]] == 100
+    assert by_tenant[t_r3["id"]] == 300
+    assert by_tenant[t_h1["id"]] == 300 and by_tenant[t_h2["id"]] == 300
 
 
 def test_shared_bathroom_meter_split_between_room_and_hall(client, admin_headers):
@@ -158,12 +212,18 @@ def test_shared_bathroom_meter_split_between_room_and_hall(client, admin_headers
     )
     assert both.status_code == 422
 
+    hall_bill = client.post(
+        f"{API}/electricity",
+        json={"room_id": hall["id"], "billing_month": "2026-01", "previous_reading": 0, "current_reading": 20},
+        headers=admin_headers,
+    ).json()
+    assert hall_bill["per_tenant_amount"] == 100  # 200 total, 2 hall tenants
     room_bill = client.post(
         f"{API}/electricity",
         json={"room_id": room["id"], "billing_month": "2026-01", "previous_reading": 0, "current_reading": 50},
         headers=admin_headers,
     ).json()
-    assert room_bill["per_tenant_amount"] == 500
+    assert room_bill["per_tenant_amount"] == 500  # room 101 only, not split with hall
     shared_bill = client.post(
         f"{API}/electricity",
         json={"shared_area_id": area["id"], "billing_month": "2026-01", "previous_reading": 100, "current_reading": 130},
@@ -198,7 +258,7 @@ def test_shared_bathroom_meter_split_between_room_and_hall(client, admin_headers
     assert february.json()["created"] == 4
     invoices = client.get(f"{API}/invoices", params={"month": "2026-02"}, headers=admin_headers).json()["items"]
     electricity = {i["tenant_id"]: i["electricity_amount"] for i in invoices}
-    assert electricity == {t_room["id"]: 600, t_hall1["id"]: 100, t_hall2["id"]: 100, t_other["id"]: 0}
+    assert electricity == {t_room["id"]: 600, t_hall1["id"]: 200, t_hall2["id"]: 200, t_other["id"]: 0}
     again = client.post(
         f"{API}/invoices/generate", json={"branch_id": branch["id"], "billing_month": "2026-02"}, headers=admin_headers
     ).json()
@@ -210,7 +270,8 @@ def test_shared_bathroom_meter_split_between_room_and_hall(client, admin_headers
 
     assert client.delete(f"{API}/shared-areas/{area['id']}", headers=admin_headers).status_code == 200
     remaining = client.get(f"{API}/electricity", params={"month": "2026-01"}, headers=admin_headers).json()
-    assert [b["room_id"] for b in remaining] == [room["id"]]
+    assert {b["room_id"] for b in remaining} == {room["id"], hall["id"]}
+    assert all(b["shared_area_id"] is None for b in remaining)
 
 
 def test_full_tenant_billing_lifecycle(client, admin_headers):

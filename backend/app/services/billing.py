@@ -15,6 +15,20 @@ from app.services.property import room_occupant_count
 
 
 # --------------------------------------------------------------------------- electricity
+#
+# Each physical meter is recorded once per month — either as a room meter or a shared-area meter.
+#
+# Room meter (room_id): total ÷ occupants in THAT room/hall only.
+#   Room 2 with attached bathroom → one meter, split among room-2 tenants only.
+#
+# Shared bathroom meter (shared_area_id): total ÷ occupants in ALL linked rooms (one bedroom + hall).
+#   Does not include room 2, room 3, or anyone not linked to that shared area.
+#
+# On a tenant's rent invoice, electricity_share adds:
+#   • their room's per-tenant share (if a room bill exists for the usage month), plus
+#   • per-tenant share from every shared-area bill whose linked rooms include their room.
+# Room 1 tenant pays room-1 + shared bath; hall tenant pays hall + shared bath; room 2 pays room 2 only.
+#
 def last_reading(
     db: Session, room_id: int | None = None, before: date | None = None, *, shared_area_id: int | None = None
 ) -> ElectricityBill | None:

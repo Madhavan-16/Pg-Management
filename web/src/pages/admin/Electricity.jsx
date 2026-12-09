@@ -68,7 +68,7 @@ export default function Electricity() {
     <>
       <PageHeader
         title="Electricity"
-        subtitle="Record the month the units were used. That share is added to the next month's rent invoice"
+        subtitle="Room meters split among that room only; shared bathroom meters split among the linked room and hall. Usage month is billed on the next rent invoice."
         actions={
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => { setPreview(null); setForm({}); setMeterKind('room'); setOpen(true); }}>
             Record reading
