@@ -132,9 +132,20 @@ export default function Rooms() {
 
       {Object.entries(floors).map(([floor, floorRooms]) => (
         <Box key={floor} sx={{ mb: 3 }}>
-          <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-            {floor}
-          </Typography>
+          <Box
+            sx={{
+              mb: 1.5,
+              px: 2,
+              py: 1.25,
+              borderRadius: 2,
+              color: '#fff',
+              background: 'linear-gradient(90deg, #4f46e5 0%, #6366f1 100%)',
+            }}
+          >
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+              {floor}
+            </Typography>
+          </Box>
           <Grid container spacing={2}>
             {floorRooms.map((room) => (
               <Grid key={room.id} size={{ xs: 12, sm: 6, lg: 4, xl: 3 }}>
